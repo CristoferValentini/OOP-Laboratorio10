@@ -98,18 +98,24 @@ public final class DrawNumberViewImpl implements DrawNumberView {
     @Override
     public void result(final DrawResult res) {
         switch (res) {
-        case YOURS_HIGH:
-        case YOURS_LOW:
-            plainMessage(res.getDescription());
-            return;
-        case YOU_WON:
-            plainMessage(res.getDescription() + NEW_GAME);
-            break;
-        case YOU_LOST:
-            JOptionPane.showMessageDialog(frame, res.getDescription() + NEW_GAME, "Lost", JOptionPane.WARNING_MESSAGE);
-            break;
+            case YOURS_HIGH:
+            case YOURS_LOW:
+                plainMessage(res.getDescription());
+                return;
+            case YOU_WON:
+                plainMessage(res.getDescription() + NEW_GAME);
+                break;
+            case YOU_LOST:
+                JOptionPane.showMessageDialog(frame, res.getDescription() + NEW_GAME, "Lost",
+                        JOptionPane.WARNING_MESSAGE);
+                break;
         }
         observer.resetGame();
+    }
+
+    @Override
+    public void displayError(final String message) {
+        JOptionPane.showMessageDialog(frame, message, "Error ", JOptionPane.ERROR_MESSAGE);
     }
 
     private void plainMessage(final String msg) {

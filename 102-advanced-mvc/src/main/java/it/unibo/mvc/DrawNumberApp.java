@@ -2,7 +2,12 @@ package it.unibo.mvc;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
+import java.io.BufferedReader;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.List;
 
@@ -10,9 +15,6 @@ import java.util.List;
  * Application entry point for DrawNumber game.
  */
 public final class DrawNumberApp implements DrawNumberViewObserver {
-    private static final int MIN = 0;
-    private static final int MAX = 100;
-    private static final int ATTEMPTS = 10;
 
     private final DrawNumber model;
     private final List<DrawNumberView> views;
@@ -21,29 +23,33 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
      * Constructor.
      *
      * @param views
-     *            the views to attach
+     *              the views to attach
+     * @throws FileNotFoundException
      */
-    public DrawNumberApp(final DrawNumberView... views) {
+    public DrawNumberApp(final DrawNumberView... views) throws FileNotFoundException {
         /*
          * Side-effect proof
          */
         this.views = Arrays.asList(Arrays.copyOf(views, views.length));
-        for (final DrawNumberView view: views) {
+        for (final DrawNumberView view : views) {
             view.setObserver(this);
             view.start();
         }
-        this.model = new DrawNumberImpl(MIN, MAX, ATTEMPTS);
+
+        final Configuration customConfig = new Configuration.Builder()
+                .fromFile(new BufferedReader(new FileReader("src/main/resources/config.yml"))).build();
+        this.model = new DrawNumberImpl(customConfig.getMin(), customConfig.getMax(), customConfig.getAttempts());
     }
 
     @Override
     public void newAttempt(final int n) {
         try {
             final DrawResult result = model.attempt(n);
-            for (final DrawNumberView view: views) {
+            for (final DrawNumberView view : views) {
                 view.result(result);
             }
         } catch (final IllegalArgumentException e) {
-            for (final DrawNumberView view: views) {
+            for (final DrawNumberView view : views) {
                 view.numberIncorrect();
             }
         }
@@ -55,10 +61,7 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
     }
 
     @Override
-    @SuppressFBWarnings(
-        value = "DM_EXIT",
-        justification = "Acceptable for exercising purposes."
-    )
+    @SuppressFBWarnings(value = "DM_EXIT", justification = "Acceptable for exercising purposes.")
     public void quit() {
         /*
          * A bit harsh. A good application should configure the graphics to exit by
@@ -75,7 +78,16 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
      * @throws FileNotFoundException if the configuration file cannot be fetched
      */
     public static void main() throws FileNotFoundException {
-        new DrawNumberApp(new DrawNumberViewImpl());
+        new DrawNumberApp(new DrawNumberViewImpl(), new DrawNumberViewImpl(),
+                new PrintStreamView("src/main/resources/advanced-mvc.log"),
+                new PrintStreamView(new PrintStream(new OutputStream() {
+
+                    @Override
+                    public void write(int b) throws IOException {
+                        System.out.write(Byte.valueOf(Integer.toString(b)));
+                    }
+
+                })));
     }
 
 }

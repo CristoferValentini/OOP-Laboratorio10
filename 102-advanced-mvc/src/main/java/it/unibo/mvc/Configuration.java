@@ -1,5 +1,9 @@
 package it.unibo.mvc;
 
+import java.io.BufferedReader;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Encapsulates the concept of configuration.
  */
@@ -72,6 +76,9 @@ public final class Configuration {
         private static final int DEFAULT_MIN = 0;
         private static final int DEFAULT_MAX = 100;
         private static final int DEFAULT_ATTEMPTS = 10;
+        private static final String MIN = "minimum";
+        private static final String MAX = "maximum";
+        private static final String ATP = "attempts";
 
         private int currentMin = DEFAULT_MIN;
         private int currentMax = DEFAULT_MAX;
@@ -118,6 +125,19 @@ public final class Configuration {
             return this;
         }
 
+        public Builder fromFile(final BufferedReader reader) {
+            final Map<String, Integer> map = new HashMap<>();
+            reader.lines().forEach(line -> {
+                final String key = line.split(":")[0].toLowerCase();
+                final int value = Integer.parseInt(line.split(":")[1].strip());
+                map.put(key, value);
+            });
+            this.currentMin = map.get(MIN);
+            this.currentMax = map.get(MAX);
+            this.currentAttempts = map.get(ATP);
+            return this;
+        }
+
         /**
          * Builds the configuration.
          *
@@ -132,4 +152,3 @@ public final class Configuration {
         }
     }
 }
-

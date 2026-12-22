@@ -17,8 +17,8 @@ public final class DrawNumberImpl implements DrawNumber {
     /**
      * Constructor.
      *
-     * @param min The minimum allowed number
-     * @param max The maximum allowed number
+     * @param min      The minimum allowed number
+     * @param max      The maximum allowed number
      * @param attempts The maximum attempts count
      * @throws IllegalStateException if the configuration is not consistent
      */
